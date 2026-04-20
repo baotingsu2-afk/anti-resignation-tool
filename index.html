@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>防裸辞神器 | 今天也在认真搞钱</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+      background: linear-gradient(135deg, #faf8f5 0%, #f5f0eb 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: #fffefc;
+      border-radius: 32px;
+      box-shadow: 0 8px 32px rgba(139, 119, 101, 0.08);
+      padding: 48px 32px;
+      width: 100%;
+      max-width: 460px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    h1 {
+      text-align: center;
+      color: #4a4a4a;
+      font-size: 26px;
+      margin-bottom: 6px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #9a8c7f;
+      font-size: 13px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+      padding: 0 10px;
+    }
+
+    .input-group {
+      margin-bottom: 22px;
+    }
+
+    label {
+      display: block;
+      color: #6b6b6b;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      letter-spacing: 0.3px;
+    }
+
+    input {
+      width: 100%;
+      padding: 16px 18px;
+      border: 2px solid #f0ebe5;
+      border-radius: 20px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      outline: none;
+      background: #faf8f5;
+      color: #4a4a4a;
+    }
+
+    input:focus {
+      border-color: #e8d5c4;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(232, 213, 196, 0.25);
+    }
+
+    input::placeholder {
+      color: #c4b9af;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    button {
+      padding: 18px 24px;
+      border: none;
+      border-radius: 22px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateY(0);
+      letter-spacing: 0.5px;
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f5e6d3 0%, #efd7c1 100%);
+      color: #8b6f5a;
+      grid-column: span 2;
+    }
+
+    .btn-secondary {
+      background: #f7f5f2;
+      color: #7a7a7a;
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #fae8e0 0%, #f7ddd5 100%);
+      color: #a67c6b;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .display-section {
+      background: linear-gradient(135deg, #faf9f7 0%, #f5f2ef 100%);
+      border-radius: 24px;
+      padding: 36px 24px;
+      margin-top: 32px;
+      text-align: center;
+      display: none;
+      border: 1px solid #f0ebe5;
+    }
+
+    .display-section.active {
+      display: block;
+      animation: slideIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .money-label {
+      font-size: 13px;
+      color: #9a8c7f;
+      margin-bottom: 12px;
+      letter-spacing: 0.5px;
+    }
+
+    .money-display {
+      font-size: 56px;
+      font-weight: 700;
+      color: #e89f71;
+      margin: 16px 0 20px 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+      text-shadow: 0 2px 8px rgba(232, 159, 113, 0.2);
+      animation: numberPulse 0.3s ease;
+      letter-spacing: -1px;
+    }
+
+    @keyframes numberPulse {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.03);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .timer-display {
+      font-size: 22px;
+      color: #7a7a7a;
+      font-weight: 500;
+      margin-top: 18px;
+      background: white;
+      padding: 12px 24px;
+      border-radius: 16px;
+      display: inline-block;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .progress-container {
+      margin-top: 28px;
+    }
+
+    .progress-bar {
+      background: #ede7e2;
+      border-radius: 10px;
+      height: 10px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f5e6d3 0%, #e8d5c4 100%);
+      border-radius: 10px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 0%;
+    }
+
+    .progress-text {
+      font-size: 13px;
+      color: #8b7f74;
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    .encouragement {
+      background: linear-gradient(135deg, #fef9f5 0%, #fdf4ee 100%);
+      border-radius: 18px;
+      padding: 20px 24px;
+      margin-top: 24px;
+      text-align: center;
+      animation: fadeIn 0.6s ease;
+      border: 1px solid #fcf0e6;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .encouragement-text {
+      font-size: 15px;
+      color: #c9895f;
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .encouragement-icon {
+      font-size: 26px;
+      margin-bottom: 10px;
+    }
+
+    .milestone-notification {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: linear-gradient(135deg, #f5e6d3 0%, #efd7c1 100%);
+      color: #8b6f5a;
+      padding: 16px 32px;
+      border-radius: 50px;
+      box-shadow: 0 12px 40px rgba(139, 119, 101, 0.15);
+      font-weight: 600;
+      font-size: 15px;
+      z-index: 1000;
+      transition: transform 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      letter-spacing: 0.5px;
+    }
+
+    .milestone-notification.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .stat-item {
+      background: white;
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+      border: 1px solid #f5f0eb;
+    }
+
+    .stat-value {
+      font-size: 17px;
+      font-weight: 700;
+      color: #e89f71;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #a89f96;
+      letter-spacing: 0.3px;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 40px 24px;
+        border-radius: 28px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .subtitle {
+        font-size: 12px;
+      }
+
+      .money-display {
+        font-size: 44px;
+      }
+
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+
+      .btn-group {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .btn-primary {
+        grid-column: span 1;
+      }
+
+      button {
+        padding: 17px 22px;
+        font-size: 15px;
+      }
+
+      .stats-grid {
+        gap: 10px;
+      }
+
+      .stat-item {
+        padding: 12px 8px;
+      }
+
+      .stat-value {
+        font-size: 15px;
+      }
+
+      .stat-label {
+        font-size: 10px;
+      }
+
+      .display-section {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="milestone-notification" id="milestoneNotification">
+    🎉 又赚了一杯奶茶钱！
+  </div>
+
+  <div class="container">
+    <h1>💰 防裸辞神器</h1>
+    <p class="subtitle">坚持不下去的话，就看看这一秒你又为自己创造了多少价值</p>
+
+    <div class="input-group">
+      <label for="salary">月薪（元）</label>
+      <input type="number" id="salary" placeholder="例如：15000" min="0" step="100">
+    </div>
+
+    <div class="input-row">
+      <div class="input-group">
+        <label for="workHours">当日工作时长（小时）</label>
+        <input type="number" id="workHours" placeholder="例如：8" min="1" max="24" step="0.5">
+      </div>
+      <div class="input-group">
+        <label for="workDays">当月工作日（天）</label>
+        <input type="number" id="workDays" placeholder="例如：22" min="1" max="31">
+      </div>
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" id="startBtn" onclick="toggleTimer()">
+        ▶️ 开始赚钱
+      </button>
+      <button class="btn-secondary" id="pauseBtn" onclick="togglePause()" disabled>
+        ⏸️ 暂停
+      </button>
+      <button class="btn-danger" id="resetBtn" onclick="resetTimer()" disabled>
+        🔄 重置
+      </button>
+    </div>
+
+    <div class="display-section" id="displaySection">
+      <div class="money-label">当前累积收入</div>
+      <div class="money-display" id="moneyDisplay">¥0.00</div>
+      
+      <div class="timer-display" id="timerDisplay">00:00:00</div>
+      
+      <div class="progress-container">
+        <div class="progress-text" id="progressText">已工作 0 / 目标 0 小时</div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="hourlyRate">¥0</div>
+          <div class="stat-label">时薪</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="perSecond">¥0.00</div>
+          <div class="stat-label">每秒收入</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="remaining">¥0</div>
+          <div class="stat-label">剩余可赚</div>
+        </div>
+      </div>
+
+      <div class="encouragement" id="encouragement">
+        <div class="encouragement-icon" id="encouragementIcon">✨</div>
+        <div class="encouragement-text" id="encouragementText">今天也在认真搞钱！</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let timerInterval = null;
+    let totalSeconds = 0;
+    let isRunning = false;
+    let isPaused = false;
+    let earnedMoney = 0;
+    let targetSeconds = 0;
+    let moneyPerSecond = 0;
+    let maxEarnable = 0;
+    let lastMilestoneAmount = 0;
+
+    const encouragements = [
+      { icon: '☕', text: '又赚了一杯咖啡钱！' },
+      { icon: '🧋', text: '奶茶基金 +1！' },
+      { icon: '💪', text: '今天也在认真搞钱！' },
+      { icon: '✨', text: '每一秒都值得！' },
+      { icon: '🎯', text: '离目标更近一步！' },
+      { icon: '🌟', text: '努力的你最闪耀！' },
+      { icon: '💰', text: '钱包在变鼓哦！' },
+      { icon: '🚀', text: '冲鸭！打工人！' },
+      { icon: '🍀', text: '好运正在路上！' },
+      { icon: '💖', text: '爱自己，从搞钱开始！' }
+    ];
+
+    const milestones = [
+      { amount: 10, text: '🎉 又赚了一杯奶茶钱！' },
+      { amount: 30, text: '🎊 午餐钱到手啦！' },
+      { amount: 50, text: '🌟 今天的咖啡自由了！' },
+      { amount: 100, text: '💪 厉害！又赚了一张电影票！' },
+      { amount: 200, text: '🔥 太棒了！周末聚餐有着落了！' },
+      { amount: 500, text: '👑 今日搞钱王者！' }
+    ];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSavedData();
+    });
+
+    function saveData() {
+      const salary = document.getElementById('salary').value;
+      const workHours = document.getElementById('workHours').value;
+      const workDays = document.getElementById('workDays').value;
+      
+      if (salary && workHours && workDays) {
+        localStorage.setItem('antiResignationData', JSON.stringify({
+          salary,
+          workHours,
+          workDays
+        }));
+      }
+    }
+
+    function loadSavedData() {
+      const saved = localStorage.getItem('antiResignationData');
+      if (saved) {
+        const data = JSON.parse(saved);
+        document.getElementById('salary').value = data.salary || '';
+        document.getElementById('workHours').value = data.workHours || '';
+        document.getElementById('workDays').value = data.workDays || '';
+      }
+    }
+
+    function toggleTimer() {
+      if (isRunning && !isPaused) {
+        togglePause();
+        return;
+      }
+
+      const salary = parseFloat(document.getElementById('salary').value);
+      const workHours = parseFloat(document.getElementById('workHours').value);
+      const workDays = parseFloat(document.getElementById('workDays').value);
+
+      if (!salary || !workHours || !workDays) {
+        alert('请先填写完整信息哦～');
+        return;
+      }
+
+      if (workHours <= 0 || workDays <= 0) {
+        alert('工作时长和工作日必须大于 0');
+        return;
+      }
+
+      const hourlyRate = salary / workDays / workHours;
+      moneyPerSecond = hourlyRate / 3600;
+      targetSeconds = workHours * 3600;
+      maxEarnable = salary / workDays;
+
+      document.getElementById('hourlyRate').textContent = `¥${hourlyRate.toFixed(0)}`;
+      document.getElementById('perSecond').textContent = `¥${moneyPerSecond.toFixed(4)}`;
+      document.getElementById('remaining').textContent = `¥${maxEarnable.toFixed(0)}`;
+
+      document.getElementById('displaySection').classList.add('active');
+
+      saveData();
+
+      if (isPaused) {
+        isPaused = false;
+        startTimer();
+        document.getElementById('pauseBtn').textContent = '⏸️ 暂停';
+        document.getElementById('startBtn').textContent = '⏸️ 暂停赚钱';
+      } else {
+        isRunning = true;
+        startTimer();
+        document.getElementById('startBtn').textContent = '⏸️ 暂停赚钱';
+        document.getElementById('pauseBtn').disabled = false;
+        document.getElementById('resetBtn').disabled = false;
+      }
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        totalSeconds++;
+        earnedMoney = totalSeconds * moneyPerSecond;
+
+        updateDisplay();
+        checkMilestones();
+
+        if (totalSeconds >= targetSeconds) {
+          completeWork();
+        }
+
+        if (totalSeconds % 30 === 0) {
+          showEncouragement();
+        }
+      }, 1000);
+    }
+
+    function updateDisplay() {
+      const moneyEl = document.getElementById('moneyDisplay');
+      moneyEl.textContent = `¥${earnedMoney.toFixed(2)}`;
+      moneyEl.style.animation = 'none';
+      moneyEl.offsetHeight;
+      moneyEl.style.animation = 'numberPulse 0.3s ease';
+
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      const timeStr = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      document.getElementById('timerDisplay').textContent = timeStr;
+
+      const progress = Math.min((totalSeconds / targetSeconds) * 100, 100);
+      document.getElementById('progressFill').style.width = `${progress}%`;
+      document.getElementById('progressText').textContent = 
+        `已工作 ${formatTime(totalSeconds)} / 目标 ${formatTime(targetSeconds)}`;
+
+      const remaining = maxEarnable - earnedMoney;
+      document.getElementById('remaining').textContent = `¥${Math.max(0, remaining).toFixed(0)}`;
+    }
+
+    function formatTime(seconds) {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      if (h > 0) {
+        return `${h}小时${m}分钟`;
+      }
+      return `${m}分钟`;
+    }
+
+    function checkMilestones() {
+      for (const milestone of milestones) {
+        if (earnedMoney >= milestone.amount && lastMilestoneAmount < milestone.amount) {
+          showMilestoneNotification(milestone.text);
+          lastMilestoneAmount = milestone.amount;
+          break;
+        }
+      }
+    }
+
+    function showMilestoneNotification(text) {
+      const notification = document.getElementById('milestoneNotification');
+      notification.textContent = text;
+      notification.classList.add('show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    function showEncouragement() {
+      const randomIndex = Math.floor(Math.random() * encouragements.length);
+      const encouragement = encouragements[randomIndex];
+      
+      document.getElementById('encouragementIcon').textContent = encouragement.icon;
+      document.getElementById('encouragementText').textContent = encouragement.text;
+      
+      const el = document.getElementById('encouragement');
+      el.style.animation = 'none';
+      el.offsetHeight;
+      el.style.animation = 'fadeIn 0.6s ease';
+    }
+
+    function togglePause() {
+      if (!isRunning) return;
+
+      if (isPaused) {
+        isPaused = false;
+        startTimer();
+        document.getElementById('pauseBtn').textContent = '⏸️ 暂停';
+        document.getElementById('startBtn').textContent = '⏸️ 暂停赚钱';
+      } else {
+        isPaused = true;
+        clearInterval(timerInterval);
+        document.getElementById('pauseBtn').textContent = '▶️ 继续';
+        document.getElementById('startBtn').textContent = '▶️ 继续赚钱';
+      }
+    }
+
+    function resetTimer() {
+      if (!confirm('确定要重置吗？当前进度将会丢失。')) return;
+
+      clearInterval(timerInterval);
+      timerInterval = null;
+      totalSeconds = 0;
+      earnedMoney = 0;
+      isRunning = false;
+      isPaused = false;
+      lastMilestoneAmount = 0;
+
+      document.getElementById('moneyDisplay').textContent = '¥0.00';
+      document.getElementById('timerDisplay').textContent = '00:00:00';
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('progressText').textContent = '已工作 0 / 目标 0 小时';
+      document.getElementById('startBtn').textContent = '▶️ 开始赚钱';
+      document.getElementById('pauseBtn').textContent = '⏸️ 暂停';
+      document.getElementById('pauseBtn').disabled = true;
+      document.getElementById('resetBtn').disabled = true;
+      document.getElementById('displaySection').classList.remove('active');
+    }
+
+    function completeWork() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      isPaused = false;
+
+      document.getElementById('moneyDisplay').textContent = `¥${maxEarnable.toFixed(2)}`;
+      document.getElementById('progressFill').style.width = '100%';
+      document.getElementById('progressText').textContent = '🎉 今日工作目标已完成！';
+      document.getElementById('startBtn').textContent = '✅ 完成今日目标';
+      document.getElementById('pauseBtn').disabled = true;
+
+      showMilestoneNotification('🎊 恭喜完成今日工作目标！');
+      
+      document.getElementById('encouragementIcon').textContent = '🏆';
+      document.getElementById('encouragementText').textContent = '太棒了！今天也是收获满满的一天！';
+    }
+
+    ['salary', 'workHours', 'workDays'].forEach(id => {
+      document.getElementById(id).addEventListener('input', saveData);
+    });
+  </script>
+</body>
+</html>
